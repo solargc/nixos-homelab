@@ -1,5 +1,5 @@
 {
-  description = "telechou: NixOS home server, installed and deployed from a laptop";
+  description = "NixOS homelab: a home server (and later its microVMs), installed and deployed from a laptop";
 
   # Where the building blocks come from. Each input is pinned to an exact
   # commit in flake.lock, so the same lock file always gives the same system.
@@ -17,11 +17,11 @@
 
   # What this flake provides (list it with `nix flake show`).
   outputs = { self, nixpkgs, disko, ... }: {
-    # The server, referenced on the command line as `.#telechou`.
-    nixosConfigurations.telechou = nixpkgs.lib.nixosSystem {
+    # The physical server, referenced on the command line as `.#homelab`.
+    nixosConfigurations.homelab = nixpkgs.lib.nixosSystem {
       modules = [
         disko.nixosModules.disko # adds the `disko.devices` options
-        ./hosts/telechou/configuration.nix
+        ./hosts/homelab/configuration.nix
       ];
     };
   };

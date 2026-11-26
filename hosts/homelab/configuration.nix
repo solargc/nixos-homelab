@@ -1,4 +1,4 @@
-# telechou: the home server itself (Lenovo ThinkCentre M75q Tiny).
+# homelab: the physical home server (Lenovo ThinkCentre M75q Tiny).
 # Deliberately small: boot, network, SSH, one admin user. Services come later.
 { pkgs, ... }:
 
@@ -25,7 +25,7 @@
   hardware.enableRedistributableFirmware = true;
 
   # --- Network ---------------------------------------------------------------
-  networking.hostName = "telechou";
+  networking.hostName = "homelab";
   # Wired Ethernet through the repeater's LAN port, address via DHCP (default).
   # The firewall is on by default; enabling sshd opens port 22.
 
@@ -55,7 +55,7 @@
   # Trade-off: whoever holds the admin SSH key is effectively root.
   security.sudo.wheelNeedsPassword = false;
 
-  users.motd = "Welcome to telechou. This system is managed by Nix: changes made by hand will be lost.";
+  users.motd = "Welcome to homelab. This system is managed by Nix: changes made by hand will be lost.";
 
   # --- Nix itself ------------------------------------------------------------
   nix.settings = {
