@@ -1,0 +1,18 @@
+# Nix build outputs (symlinks into /nix/store)
+result
+result-*
+
+# direnv cache, if you add a devShell + .envrc later
+.direnv/
+
+# Private keys and plaintext secrets: never commit these
+id_*
+!id_*.pub
+*.key
+*.pem
+.env
+keys.txt
+
+# Editor leftovers
+*.swp
+*~
