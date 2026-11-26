@@ -39,6 +39,15 @@
     };
   };
 
+  # --- Monitoring ------------------------------------------------------------
+  # Glances: live system dashboard in the browser, http://homelab.fritz.box:61208
+  # (LAN only: the FRITZ!Box doesn't forward anything from the internet).
+  # No login: anyone on the home network can view the stats (read-only).
+  services.glances = {
+    enable = true;
+    openFirewall = true;
+  };
+
   # --- Users -----------------------------------------------------------------
   users.users.admin = {
     isNormalUser = true;
