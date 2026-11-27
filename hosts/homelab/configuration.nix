@@ -28,6 +28,18 @@
   # and the Realtek Wi-Fi firmware that was missing on the live ISO.
   hardware.enableRedistributableFirmware = true;
 
+  # --- ZFS -------------------------------------------------------------------
+  # The pool and datasets themselves are declared in disk-config.nix.
+  boot.supportedFilesystems = [ "zfs" ];
+  # Required by ZFS: a random ID for this machine (8 hex digits). Not secret.
+  networking.hostId = "ff18b979";
+  # Don't force-import the pool at boot if it looks used by another machine.
+  boot.zfs.forceImportRoot = false;
+  # Cap ZFS's RAM cache (ARC) at 2 GiB, so it doesn't compete with the VMs.
+  boot.kernelParams = [ "zfs.zfs_arc_max=2147483648" ];
+  # Read everything once a month and check the checksums.
+  services.zfs.autoScrub.enable = true;
+
   # --- Memory ----------------------------------------------------------------
   # Compressed swap in RAM (zram): a cushion before the kernel starts killing
   # processes (possibly a whole VM) when memory runs out. No disk partition.
