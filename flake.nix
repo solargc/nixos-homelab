@@ -13,14 +13,22 @@
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs"; # reuse our nixpkgs, no second copy
     };
+
+    # Lightweight VMs defined as NixOS configurations. The `host` module lets
+    # homelab run them; each VM imports the `microvm` module.
+    microvm = {
+      url = "github:microvm-nix/microvm.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   # What this flake provides (list it with `nix flake show`).
-  outputs = { self, nixpkgs, disko, ... }: {
+  outputs = { self, nixpkgs, disko, microvm, ... }: {
     # The physical server, referenced on the command line as `.#homelab`.
     nixosConfigurations.homelab = nixpkgs.lib.nixosSystem {
       modules = [
         disko.nixosModules.disko # adds the `disko.devices` options
+        microvm.nixosModules.host # adds the `microvm.vms` options (no VM yet)
         ./hosts/homelab/configuration.nix
       ];
     };
