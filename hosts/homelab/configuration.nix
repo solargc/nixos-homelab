@@ -24,6 +24,12 @@
   # and the Realtek Wi-Fi firmware that was missing on the live ISO.
   hardware.enableRedistributableFirmware = true;
 
+  # --- Memory ----------------------------------------------------------------
+  # Compressed swap in RAM (zram): a cushion before the kernel starts killing
+  # processes (possibly a whole VM) when memory runs out. No disk partition.
+  # Defaults: zstd compression, up to 50% of RAM.
+  zramSwap.enable = true;
+
   # --- Network ---------------------------------------------------------------
   networking.hostName = "homelab";
   # Wired Ethernet through the repeater's LAN port, address via DHCP (default).
