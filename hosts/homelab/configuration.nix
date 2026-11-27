@@ -1,9 +1,13 @@
 # homelab: the physical home server (Lenovo ThinkCentre M75q Tiny).
-# Deliberately small: boot, network, SSH, one admin user. Services come later.
+# Only what is specific to this machine; shared settings (SSH, admin user,
+# nix settings, basic packages) come from modules/common.nix.
 { pkgs, ... }:
 
 {
   imports = [
+    # Shared by every machine of the lab.
+    ../../modules/common.nix
+
     # Generated on the real machine at install time (kernel modules, CPU type,
     # microcode). Never written by hand.
     ./hardware-configuration.nix
@@ -33,17 +37,7 @@
   # --- Network ---------------------------------------------------------------
   networking.hostName = "homelab";
   # Wired Ethernet through the repeater's LAN port, address via DHCP (default).
-  # The firewall is on by default; enabling sshd opens port 22.
-
-  # --- SSH -------------------------------------------------------------------
-  services.openssh = {
-    enable = true;
-    settings = {
-      PasswordAuthentication = false;       # keys only...
-      KbdInteractiveAuthentication = false; # ...no password prompt either
-      PermitRootLogin = "no";               # log in as `admin`, then sudo
-    };
-  };
+  # The firewall is on by default; enabling sshd (common.nix) opens port 22.
 
   # --- Monitoring ------------------------------------------------------------
   # Glances: live system dashboard in the browser, http://homelab.fritz.box:61208
@@ -54,33 +48,9 @@
     openFirewall = true;
   };
 
-  # --- Users -----------------------------------------------------------------
-  users.users.admin = {
-    isNormalUser = true;
-    extraGroups = [ "wheel" ]; # wheel = allowed to use sudo
-    openssh.authorizedKeys.keys = [
-      # Dedicated homelab key (~/.ssh/id_ed25519_homelab.pub on the laptop).
-      # If you reuse this repo: replace it with YOUR public key.
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOn2HDmND4J1cwZ7ZuPWBIEdx8Bf19vRYP8UIxQQSTIZ homelab"
-    ];
-  };
-
-  # Remote deploys (`nixos-rebuild --target-host ... --sudo`) run sudo over
-  # SSH without a terminal, so sudo cannot ask for a password.
-  # Trade-off: whoever holds the admin SSH key is effectively root.
-  security.sudo.wheelNeedsPassword = false;
-
-  users.motd = "Welcome to homelab. This system is managed by Nix: changes made by hand will be lost.";
-
-  # --- Nix itself ------------------------------------------------------------
-  nix.settings = {
-    experimental-features = [ "nix-command" "flakes" ];
-    # The laptop builds and copies unsigned store paths; only trusted users
-    # may send those.
-    trusted-users = [ "root" "admin" ];
-  };
-
-  # Delete old generations and unused store paths once a week.
+  # --- Nix store maintenance -------------------------------------------------
+  # Delete old generations and unused store paths once a week. Host only: the
+  # microVMs will use this machine's store.
   nix.gc = {
     automatic = true;
     dates = "weekly";
@@ -92,12 +62,8 @@
   # (`journalctl -u smartd`).
   services.smartd.enable = true;
 
-  # --- Packages --------------------------------------------------------------
+  # --- Packages (on top of common.nix) ---------------------------------------
   environment.systemPackages = with pkgs; [
-    vim
-    git
-    htop
-    tree
     smartmontools # smartctl: compare with the 2026-11-26 baseline
     lm_sensors    # sensors: CPU / NVMe temperatures
   ];
