@@ -51,6 +51,12 @@
   # Wired Ethernet through the repeater's LAN port, address via DHCP (default).
   # The firewall is on by default; enabling sshd (common.nix) opens port 22.
 
+  # Wake-on-LAN: the network card stays powered while the machine is off and
+  # boots it on a "magic packet" (FRITZ!Box: Home Network → Network → Start
+  # computer). Also needs Wake on LAN enabled in the BIOS.
+  # Policy left at its default: [ "magic" ] (only a magic packet wakes it).
+  networking.interfaces.enp2s0f1.wakeOnLan.enable = true;
+
   # --- Monitoring ------------------------------------------------------------
   # Glances: live system dashboard in the browser, http://homelab.fritz.box:61208
   # (LAN only: the FRITZ!Box doesn't forward anything from the internet).
