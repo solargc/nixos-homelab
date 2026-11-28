@@ -48,7 +48,7 @@
 
   # --- Network ---------------------------------------------------------------
   networking.hostName = "homelab";
-  # Wired Ethernet through the repeater's LAN port, address via DHCP (default).
+  # Wired Ethernet through the repeater's LAN port, address via DHCP.
   # The firewall is on by default; enabling sshd (common.nix) opens port 22.
 
   # Wake-on-LAN: the network card stays powered while the machine is off and
@@ -56,6 +56,48 @@
   # computer). Also needs Wake on LAN enabled in the BIOS.
   # Policy left at its default: [ "magic" ] (only a magic packet wakes it).
   networking.interfaces.enp2s0f1.wakeOnLan.enable = true;
+
+  # systemd-networkd manages the network (instead of the default scripted
+  # networking with dhcpcd): it also handles the bridge for the microVMs.
+  networking.useNetworkd = true;
+  networking.useDHCP = false; # no automatic DHCP on every card: only this one
+  networking.interfaces.enp2s0f1.useDHCP = true;
+  # NixOS turns networking.interfaces.enp2s0f1 into the networkd unit
+  # "40-enp2s0f1"; we add one setting to it: identify by MAC address, so the
+  # FRITZ!Box recognises the machine and keeps its fixed 192.168.178.102.
+  systemd.network.networks."40-enp2s0f1".dhcpV4Config.ClientIdentifier = "mac";
+
+  # --- microVMs --------------------------------------------------------------
+  # VM network 10.0.0.0/24 (routed + NAT):
+  #
+  #   cosmotron 10.0.0.2 ── tap vm-cosmotron ── bridge "microvm" 10.0.0.1 ── NAT ── enp2s0f1 ── home
+  #
+  # The bridge is a virtual switch on homelab; every VM's tap plugs into it.
+  systemd.network.netdevs."20-microvm".netdevConfig = {
+    Kind = "bridge";
+    Name = "microvm";
+  };
+  systemd.network.networks."20-microvm" = {
+    matchConfig.Name = "microvm";
+    address = [ "10.0.0.1/24" ];
+  };
+  # Plug each VM's tap device (vm-*) into the bridge.
+  systemd.network.networks."21-microvm-taps" = {
+    matchConfig.Name = "vm-*";
+    networkConfig.Bridge = "microvm";
+  };
+  # Forward + masquerade: VM traffic leaves with homelab's address.
+  networking.nat = {
+    enable = true;
+    internalInterfaces = [ "microvm" ];
+    externalInterface = "enp2s0f1";
+  };
+
+  # The VMs themselves. Each one runs as a systemd service: microvm@<name>.
+  microvm.vms.cosmotron = {
+    config = import ../cosmotron/configuration.nix;
+    autostart = true; # start at boot
+  };
 
   # --- Monitoring ------------------------------------------------------------
   # Glances: live system dashboard in the browser, http://homelab.fritz.box:61208
