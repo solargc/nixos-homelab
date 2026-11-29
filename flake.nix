@@ -4,8 +4,9 @@
   # Where the building blocks come from. Each input is pinned to an exact
   # commit in flake.lock, so the same lock file always gives the same system.
   inputs = {
-    # Packages + NixOS modules, stable release branch.
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    # Packages + NixOS modules, stable release branch. Changing this name is a
+    # release upgrade (then `nix flake update`); system.stateVersion stays.
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
     # Declarative disk partitioning. nixos-anywhere uses it to partition and
     # format the disk at install time; NixOS then uses it to mount the disk.
