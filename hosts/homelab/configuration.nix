@@ -98,6 +98,10 @@
     config = import ../cosmotron/configuration.nix;
     autostart = true; # start at boot
   };
+  microvm.vms.telechou = {
+    config = import ../telechou/configuration.nix;
+    autostart = true;
+  };
 
   # --- Monitoring ------------------------------------------------------------
   # Glances: live system dashboard in the browser, http://homelab.fritz.box:61208
