@@ -76,5 +76,34 @@
     }
   ];
 
+  # --- Immich: photos --------------------------------------------------------
+  # Web + phone app on http://10.0.0.3:2283. Accounts are created in the web
+  # page (the first visitor becomes admin): no Nix secret needed. The database
+  # (PostgreSQL) and cache (Redis) are set up by the module, on /var, reached
+  # through local sockets (no passwords).
+  services.immich = {
+    enable = true;
+    host = "0.0.0.0"; # listen on the network, not only inside the VM (default: localhost)
+    openFirewall = true; # port 2283 in this VM's firewall
+    # Photos, thumbnails and videos go to the shared folder (homelab's ZFS dataset).
+    mediaLocation = "/srv/photos/immich";
+    # Face / object search: off for now (lighter, no model download from the
+    # internet). Can be turned on later.
+    machine-learning.enable = false;
+  };
+
+  # Fixed user/group IDs for immich. The files on homelab's dataset are owned by
+  # these numbers, so they must never change (e.g. if /var is ever recreated).
+  users.users.immich.uid = 2283;
+  users.groups.immich.gid = 2283;
+
+  # Create the media folder, owned by immich, only accessible by immich.
+  # (The module only does this itself for its default /var/lib/immich.)
+  systemd.tmpfiles.settings."10-immich-media"."/srv/photos/immich".d = {
+    user = "immich";
+    group = "immich";
+    mode = "0700";
+  };
+
   system.stateVersion = "26.05";
 }
