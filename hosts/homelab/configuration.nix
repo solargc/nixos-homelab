@@ -86,6 +86,10 @@
     matchConfig.Name = "vm-*";
     networkConfig.Bridge = "microvm";
   };
+  # node_exporter (common.nix): reachable from the VM network only (cosmotron's
+  # Prometheus), not from the home network.
+  networking.firewall.interfaces.microvm.allowedTCPPorts = [ 9100 ];
+
   # Forward + masquerade: VM traffic leaves with homelab's address.
   networking.nat = {
     enable = true;

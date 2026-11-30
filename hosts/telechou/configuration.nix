@@ -68,6 +68,9 @@
     dns = [ "192.168.178.1" ]; # the FRITZ!Box
   };
 
+  # node_exporter (common.nix), for Prometheus on cosmotron.
+  networking.firewall.allowedTCPPorts = [ 9100 ];
+
   # --- SSH host keys on /var (stable identity across restarts) ---------------
   services.openssh.hostKeys = [
     {

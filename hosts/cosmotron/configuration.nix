@@ -88,7 +88,8 @@
       respond "hello from cosmotron"
     '';
   };
-  networking.firewall.allowedTCPPorts = [ 80 ];
+  # 80: Caddy. 9100: node_exporter (common.nix), for Prometheus.
+  networking.firewall.allowedTCPPorts = [ 80 9100 ];
 
   system.stateVersion = "26.05";
 }

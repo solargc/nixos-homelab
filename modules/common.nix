@@ -41,6 +41,12 @@
     trusted-users = [ "root" "admin" ];
   };
 
+  # --- Metrics ---------------------------------------------------------------
+  # node_exporter publishes this machine's CPU, RAM, disk, network... on port
+  # 9100 (http://<machine>:9100/metrics). Prometheus on cosmotron collects it.
+  # The port is opened per host, only where cosmotron needs to reach it.
+  services.prometheus.exporters.node.enable = true;
+
   # --- Packages --------------------------------------------------------------
   # Basic tools everywhere; hosts add their own on top (lists are merged).
   environment.systemPackages = with pkgs; [
