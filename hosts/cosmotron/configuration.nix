@@ -55,6 +55,13 @@
         mountPoint = "/var";
         size = 1024; # MiB
       }
+      # Prometheus's history, on its own disk so it can't fill the small /var.
+      # Disposable data (only graphs): lives with the VM, not in data/.
+      {
+        image = "prometheus.img"; # /var/lib/microvms/cosmotron/prometheus.img
+        mountPoint = "/var/lib/prometheus2"; # Prometheus's state directory
+        size = 4096; # MiB
+      }
     ];
   };
 
@@ -88,8 +95,33 @@
       respond "hello from cosmotron"
     '';
   };
-  # 80: Caddy. 9100: node_exporter (common.nix), for Prometheus.
-  networking.firewall.allowedTCPPorts = [ 80 9100 ];
+  # --- Prometheus: collects and stores the metrics ----------------------------
+  # Every 15 s it asks each machine's node_exporter (port 9100) for its numbers
+  # and stores them with the time. Web page: http://10.0.0.2:9090
+  # (Status → Targets: is every machine UP?). Grafana will read from it.
+  services.prometheus = {
+    enable = true;
+    retentionTime = "30d"; # keep 30 days of history
+    globalConfig.scrape_interval = "15s";
+    scrapeConfigs = [
+      {
+        job_name = "node";
+        static_configs = [
+          {
+            targets = [
+              "10.0.0.1:9100" # homelab (from the VM network side)
+              "10.0.0.2:9100" # cosmotron (itself)
+              "10.0.0.3:9100" # telechou
+            ];
+          }
+        ];
+      }
+    ];
+  };
+
+  # 80: Caddy. 9090: Prometheus web page.
+  # 9100: node_exporter (common.nix), for Prometheus.
+  networking.firewall.allowedTCPPorts = [ 80 9090 9100 ];
 
   system.stateVersion = "26.05";
 }
