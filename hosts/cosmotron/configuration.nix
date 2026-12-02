@@ -119,9 +119,59 @@
     ];
   };
 
-  # 80: Caddy. 9090: Prometheus web page.
+  # --- Grafana: dashboards ---------------------------------------------------
+  # http://10.0.0.2:3000. Reads its data from Prometheus (it collects nothing
+  # itself). First login: admin / admin, then Grafana asks for a new password
+  # (stored hashed in its own database on /var, not in Nix). Change it at once.
+  services.grafana = {
+    enable = true;
+    settings = {
+      server = {
+        http_addr = "0.0.0.0"; # listen on the network (default: 127.0.0.1)
+        http_port = 3000;
+      };
+      # Key Grafana uses to encrypt what it stores (data source passwords...).
+      # Nobody needs to know it, it just has to be random and stay the same:
+      # generated once on this VM (service below), read from a file. The
+      # `$__file{...}` syntax keeps the key itself out of the Nix store.
+      security.secret_key = "$__file{/var/lib/grafana-secret/secret_key}";
+    };
+    # Connect Grafana to Prometheus declaratively (no clicking).
+    provision = {
+      enable = true;
+      datasources.settings.datasources = [
+        {
+          name = "Prometheus";
+          type = "prometheus";
+          url = "http://localhost:9090"; # same VM
+          isDefault = true;
+        }
+      ];
+    };
+  };
+
+  # Generate Grafana's secret key once, if it doesn't exist yet. Runs before
+  # Grafana at every start, but only creates the file the first time.
+  systemd.services.grafana-secret-key = {
+    description = "Generate Grafana's secret key (first start only)";
+    wantedBy = [ "grafana.service" ];
+    before = [ "grafana.service" ];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      key=/var/lib/grafana-secret/secret_key
+      if [ ! -s "$key" ]; then
+        install -d -m 0750 -o root -g grafana /var/lib/grafana-secret
+        umask 077
+        head -c 32 /dev/urandom | base64 > "$key"
+        chown grafana:grafana "$key"
+        chmod 0400 "$key"
+      fi
+    '';
+  };
+
+  # 80: Caddy. 3000: Grafana. 9090: Prometheus web page.
   # 9100: node_exporter (common.nix), for Prometheus.
-  networking.firewall.allowedTCPPorts = [ 80 9090 9100 ];
+  networking.firewall.allowedTCPPorts = [ 80 3000 9090 9100 ];
 
   system.stateVersion = "26.05";
 }
