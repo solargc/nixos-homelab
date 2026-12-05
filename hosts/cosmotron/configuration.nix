@@ -87,14 +87,6 @@
     }
   ];
 
-  # --- First service: a hello page -------------------------------------------
-  # Caddy on plain HTTP port 80, any hostname. "http://" = no automatic HTTPS.
-  services.caddy = {
-    enable = true;
-    virtualHosts."http://:80".extraConfig = ''
-      respond "hello from cosmotron"
-    '';
-  };
   # --- Prometheus: collects and stores the metrics ----------------------------
   # Every 15 s it asks each machine's node_exporter (port 9100) for its numbers
   # and stores them with the time. Web page: http://10.0.0.2:9090
@@ -169,9 +161,9 @@
     '';
   };
 
-  # 80: Caddy. 3000: Grafana. 9090: Prometheus web page.
+  # 3000: Grafana. 9090: Prometheus web page.
   # 9100: node_exporter (common.nix), for Prometheus.
-  networking.firewall.allowedTCPPorts = [ 80 3000 9090 9100 ];
+  networking.firewall.allowedTCPPorts = [ 3000 9090 9100 ];
 
   system.stateVersion = "26.05";
 }

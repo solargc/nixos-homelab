@@ -108,13 +108,8 @@
   };
 
   # --- Monitoring ------------------------------------------------------------
-  # Glances: live system dashboard in the browser, http://homelab.fritz.box:61208
-  # (LAN only: the FRITZ!Box doesn't forward anything from the internet).
-  # No login: anyone on the home network can view the stats (read-only).
-  services.glances = {
-    enable = true;
-    openFirewall = true;
-  };
+  # Metrics: node_exporter (common.nix), collected by Prometheus and shown in
+  # Grafana, both on cosmotron (http://10.0.0.2:3000).
 
   # --- Nix store maintenance -------------------------------------------------
   # Delete old generations and unused store paths once a week. Host only: the
